@@ -1,7 +1,7 @@
 import { json, requireAdmin, safeMethod } from "../_auth.js";
 export async function onRequestGet(context) {
-  if (!await requireAdmin(context)) return json({ error: "Unauthorized" }, 401);
-  const rows = await context.env.DB.prepare("SELECT * FROM products ORDER BY created_at DESC").all();
+  const isAdmin = await requireAdmin(context);
+  const rows = await context.env.DB.prepare(isAdmin ? "SELECT * FROM products ORDER BY created_at DESC" : "SELECT * FROM products WHERE active = 1 ORDER BY created_at DESC").all();
   return json({ products: rows.results || [] });
 }
 export async function onRequestPost(context) {
