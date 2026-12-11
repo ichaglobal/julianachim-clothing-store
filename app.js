@@ -1,5 +1,4 @@
-const fallback=[{name:"Everyday Elegance",category:"Women",tag:"SAMPLE",description:"Sample catalogue item — replace with real stock"},{name:"Classic Street Style",category:"Men",tag:"SAMPLE",description:"Sample catalogue item — replace with real stock"},{name:"Finishing Touch",category:"Accessories",tag:"SAMPLE",description:"Sample catalogue item — replace with real stock"}];
-let catalogue=fallback;const container=document.getElementById("products");const cart=[];
+let catalogue=[];const container=document.getElementById("products");const cart=[];
 const money=v=>"₦"+Number(v||0).toLocaleString("en-NG");
 function sizesOf(p){try{return JSON.parse(p.sizes||"[]")}catch{return[]}}
 function renderCart(){
@@ -21,7 +20,7 @@ function showProducts(filter="All"){
    const add=document.createElement("button");add.className="order add-cart";add.type="button";add.textContent="BOOK NOW";add.onclick=()=>{const size=sizeSelect?sizeSelect.value:"";if(sizeSelect&&!size){sizeSelect.focus();return}const found=cart.find(x=>x.id===p.id&&x.size===size);if(found){if(found.quantity<Math.min(20,Number(p.stock)))found.quantity++}else cart.push({id:p.id,name:p.name,price:Number(p.price_ngn),stock:Number(p.stock),size,quantity:1});renderCart();document.getElementById("checkout").scrollIntoView({behavior:"smooth",block:"nearest"})};actions.append(add);card.append(actions)
   }else{const note=document.createElement("p");note.className="stock-note";note.textContent=p.id?"Currently unavailable":"Sample item — store is updating its real catalogue";card.append(note)}
   container.append(card)
- });if(!catalogue.length)container.textContent="New styles coming soon."
+ });if(!catalogue.length)container.textContent="No products are published yet. Please check back soon."
 }
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-filter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");showProducts(b.dataset.filter)}));
 document.getElementById("year").textContent=new Date().getFullYear();showProducts();renderCart();
@@ -31,4 +30,4 @@ document.getElementById("checkoutForm").addEventListener("submit",async e=>{
  const payload={customer_name:document.getElementById("customerName").value,phone:document.getElementById("customerPhone").value,delivery_method:document.getElementById("deliveryMethod").value,address:document.getElementById("deliveryAddress").value,customer_notes:document.getElementById("customerNotes").value,items:cart.map(x=>({product_id:x.id,size:x.size,quantity:x.quantity}))};
  try{const response=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"We could not place your order. Please try again.");cart.splice(0);renderCart();e.target.reset();document.getElementById("addressField").classList.add("hidden");message.textContent="Thank you! Order "+data.order_id+" received. Juliana will call you to confirm availability, delivery fee and payment.";message.className="status success";}catch(err){message.textContent=err.message;message.className="status error"}finally{button.disabled=!cart.length;button.textContent="Place order"}
 });
-fetch("/api/products").then(r=>r.ok?r.json():Promise.reject()).then(d=>{catalogue=d.products||[];showProducts(document.querySelector("[data-filter].active")?.dataset.filter||"All")}).catch(()=>{catalogue=fallback;showProducts()});
+fetch("/api/products").then(r=>r.ok?r.json():Promise.reject()).then(d=>{catalogue=d.products||[];showProducts(document.querySelector("[data-filter].active")?.dataset.filter||"All")}).catch(()=>{catalogue=[];container.replaceChildren();const message=document.createElement("p");message.className="status error";message.textContent="We could not load the product catalogue. Please refresh in a moment.";container.append(message)});
