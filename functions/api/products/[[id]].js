@@ -11,7 +11,7 @@ export async function onRequestPost(context) {
   const name = String(b.name || "").trim(), category = String(b.category || "Women");
   const price = b.price_ngn === "" || b.price_ngn == null ? null : Number(b.price_ngn);
   const stock = Number(b.stock || 0);
-  if (!name || !["Women","Men","Accessories"].includes(category) || (price !== null && (!Number.isInteger(price) || price < 0)) || !Number.isInteger(stock) || stock < 0) return json({ error: "Please enter a valid name, category, price and stock." }, 400);
+  if (!name || !["Women","Men","Accessories"].includes(category) || price === null || !Number.isInteger(price) || price < 1 || !Number.isInteger(stock) || stock < 0) return json({ error: "Enter a product name, category, selling price above ₦0 and valid stock quantity." }, 400);
   const id = crypto.randomUUID();
   await context.env.DB.prepare("INSERT INTO products (id,name,category,description,price_ngn,sizes,stock,image_url,active) VALUES (?,?,?,?,?,?,?,?,?)").bind(id,name,category,String(b.description||""),price,JSON.stringify(Array.isArray(b.sizes)?b.sizes:[]),stock,String(b.image_url||""),b.active === false ? 0 : 1).run();
   return json({ ok: true, id }, 201);
@@ -22,7 +22,7 @@ export async function onRequestPut(context) {
   const id = context.params.id, b = await context.request.json().catch(() => ({}));
   const name = String(b.name || "").trim(), category = String(b.category || "Women");
   const price = b.price_ngn === "" || b.price_ngn == null ? null : Number(b.price_ngn), stock = Number(b.stock || 0);
-  if (!id || !name || !["Women","Men","Accessories"].includes(category) || (price !== null && (!Number.isInteger(price) || price < 0)) || !Number.isInteger(stock) || stock < 0) return json({ error: "Invalid product details." }, 400);
+  if (!id || !name || !["Women","Men","Accessories"].includes(category) || price === null || !Number.isInteger(price) || price < 1 || !Number.isInteger(stock) || stock < 0) return json({ error: "Enter a product name, category, selling price above ₦0 and valid stock quantity." }, 400);
   const result = await context.env.DB.prepare("UPDATE products SET name=?,category=?,description=?,price_ngn=?,sizes=?,stock=?,image_url=?,active=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(name,category,String(b.description||""),price,JSON.stringify(Array.isArray(b.sizes)?b.sizes:[]),stock,String(b.image_url||""),b.active === false ? 0 : 1,id).run();
   return json({ ok: true, changes: result.meta.changes });
 }
