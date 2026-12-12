@@ -30,4 +30,20 @@ document.getElementById("checkoutForm").addEventListener("submit",async e=>{
  const payload={customer_name:document.getElementById("customerName").value,phone:document.getElementById("customerPhone").value,delivery_method:document.getElementById("deliveryMethod").value,address:document.getElementById("deliveryAddress").value,customer_notes:document.getElementById("customerNotes").value,items:cart.map(x=>({product_id:x.id,size:x.size,quantity:x.quantity}))};
  try{const response=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"We could not place your order. Please try again.");cart.splice(0);renderCart();e.target.reset();document.getElementById("addressField").classList.add("hidden");message.textContent="Thank you! Order "+data.order_id+" received. Juliana will call you to confirm availability, delivery fee and payment.";message.className="status success";}catch(err){message.textContent=err.message;message.className="status error"}finally{button.disabled=!cart.length;button.textContent="Place order"}
 });
-fetch("/api/products").then(r=>r.ok?r.json():Promise.reject()).then(d=>{catalogue=d.products||[];showProducts(document.querySelector("[data-filter].active")?.dataset.filter||"All")}).catch(()=>{catalogue=[];container.replaceChildren();const message=document.createElement("p");message.className="status error";message.textContent="We could not load the product catalogue. Please refresh in a moment.";container.append(message)});
+async function loadProducts(){
+ container.replaceChildren();const loading=document.createElement("p");loading.className="status";loading.textContent="Loading the latest collection…";container.append(loading);
+ try{
+  const response=await fetch("/api/products",{cache:"no-store",headers:{"Accept":"application/json"}});
+  if(!response.ok)throw new Error("Catalogue request failed ("+response.status+")");
+  const data=await response.json();
+  const rows=Array.isArray(data)?data:data.products;
+  if(!Array.isArray(rows))throw new Error("Catalogue response is not a product list");
+  catalogue=rows.filter(p=>p&&p.id&&Number(p.active)!==0&&Number(p.stock)>0&&Number(p.price_ngn)>0);
+  showProducts(document.querySelector("[data-filter].active")?.dataset.filter||"All");
+  if(!catalogue.length){container.textContent="No products are currently available. Please check back soon."}
+ }catch(error){
+  container.replaceChildren();const message=document.createElement("p");message.className="status error";message.textContent="We could not load the products just now. Please try again shortly.";container.append(message);
+  console.error("Juliana shop catalogue:",error);
+ }
+}
+loadProducts();
