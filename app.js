@@ -1,4 +1,6 @@
 let catalogue=[];const container=document.getElementById("products");const cart=[];
+// Start loading the public catalogue before optional cart/checkout setup.
+loadProducts();
 const money=v=>"₦"+Number(v||0).toLocaleString("en-NG");
 function sizesOf(p){try{return JSON.parse(p.sizes||"[]")}catch{return[]}}
 function renderCart(){
@@ -46,4 +48,3 @@ async function loadProducts(){
   console.error("Juliana shop catalogue:",error);
  }
 }
-loadProducts();
