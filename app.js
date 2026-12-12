@@ -4,9 +4,9 @@ loadProducts();
 const money=v=>"₦"+Number(v||0).toLocaleString("en-NG");
 function sizesOf(p){try{return JSON.parse(p.sizes||"[]")}catch{return[]}}
 function renderCart(){
- const list=document.getElementById("cartItems"),count=document.getElementById("cartCount"),total=document.getElementById("cartTotal"),submit=document.getElementById("placeOrder");
+ const list=document.getElementById("cartItems"),count=document.getElementById("cartCount"),total=document.getElementById("cartTotal");
  list.replaceChildren();const quantity=cart.reduce((n,x)=>n+x.quantity,0),sum=cart.reduce((n,x)=>n+x.price*x.quantity,0);
- count.textContent=quantity+" item"+(quantity===1?"":"s");total.textContent=money(sum);submit.disabled=!cart.length;
+ count.textContent=quantity+" item"+(quantity===1?"":"s");total.textContent=money(sum);
  if(!cart.length){const p=document.createElement("p");p.className="empty-cart";p.textContent="Your bag is empty. Add a product to get started.";list.append(p);return}
  cart.forEach((item,index)=>{const row=document.createElement("div");row.className="cart-row";const name=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("small");title.textContent=item.name;meta.textContent=(item.size?"Size: "+item.size+" · ":"")+money(item.price)+" each";name.append(title,meta);const controls=document.createElement("div");controls.className="cart-controls";const minus=document.createElement("button"),qty=document.createElement("span"),plus=document.createElement("button"),remove=document.createElement("button");minus.type=plus.type=remove.type="button";minus.textContent="−";plus.textContent="+";qty.textContent=item.quantity;remove.textContent="Remove";minus.onclick=()=>{item.quantity--;if(item.quantity<1)cart.splice(index,1);renderCart()};plus.onclick=()=>{if(item.quantity<Math.min(20,item.stock))item.quantity++;renderCart()};remove.onclick=()=>{cart.splice(index,1);renderCart()};controls.append(minus,qty,plus,remove);const line=document.createElement("b");line.textContent=money(item.price*item.quantity);row.append(name,controls,line);list.append(row)});
 }
