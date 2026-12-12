@@ -1,6 +1,4 @@
 let catalogue=[];const container=document.getElementById("products");const cart=[];
-// Start loading the public catalogue before optional cart/checkout setup.
-loadProducts();
 const money=v=>"₦"+Number(v||0).toLocaleString("en-NG");
 function sizesOf(p){try{return JSON.parse(p.sizes||"[]")}catch{return[]}}
 function renderCart(){
@@ -26,12 +24,6 @@ function showProducts(filter="All"){
 }
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-filter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");showProducts(b.dataset.filter)}));
 document.getElementById("year").textContent=new Date().getFullYear();showProducts();renderCart();
-document.getElementById("deliveryMethod").addEventListener("change",e=>{const field=document.getElementById("addressField"),address=document.getElementById("deliveryAddress"),delivery=e.target.value==="delivery";field.classList.toggle("hidden",!delivery);address.required=delivery});
-document.getElementById("checkoutForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!cart.length)return;const button=document.getElementById("placeOrder"),message=document.getElementById("checkoutMessage");button.disabled=true;button.textContent="Placing order…";message.textContent="";
- const payload={customer_name:document.getElementById("customerName").value,phone:document.getElementById("customerPhone").value,delivery_method:document.getElementById("deliveryMethod").value,address:document.getElementById("deliveryAddress").value,customer_notes:document.getElementById("customerNotes").value,items:cart.map(x=>({product_id:x.id,size:x.size,quantity:x.quantity}))};
- try{const response=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"We could not place your order. Please try again.");cart.splice(0);renderCart();e.target.reset();document.getElementById("addressField").classList.add("hidden");message.textContent="Thank you! Order "+data.order_id+" received. Juliana will call you to confirm availability, delivery fee and payment.";message.className="status success";}catch(err){message.textContent=err.message;message.className="status error"}finally{button.disabled=!cart.length;button.textContent="Place order"}
-});
 async function loadProducts(){
  container.replaceChildren();const loading=document.createElement("p");loading.className="status";loading.textContent="Loading the latest collection…";container.append(loading);
  try{
@@ -48,3 +40,6 @@ async function loadProducts(){
   console.error("Juliana shop catalogue:",error);
  }
 }
+
+// Load the catalogue after the storefront has finished initializing.
+loadProducts();
